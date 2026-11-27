@@ -39,7 +39,13 @@ window.CartFX = (function(){
     ".cartfx-mitt{position:fixed;left:0;top:0;z-index:2997;pointer-events:none;will-change:transform;text-align:center}",
     ".cartfx-mitt .cartfx-glove{font-size:44px;display:block;line-height:1;transform:rotate(90deg)}",
     ".cartfx-mitt .cartfx-held{position:absolute;font-size:22px;left:50%;transform:translateX(-50%);bottom:-14px}",
-    "@media (prefers-reduced-motion: reduce){.cartfx-piece,.cartfx-steam,.cartfx-chef,.cartfx-belt,.cartfx-tray,.cartfx-scooter,.cartfx-puff,.cartfx-mitt,.cartfx-door{display:none!important;animation:none!important}}"
+    ".cartfx-giftpop{display:inline-block;animation:cartfxGiftPop .3s cubic-bezier(.3,1.6,.5,1)}",
+    "@keyframes cartfxGiftPop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}",
+    ".cartfx-spark{position:fixed;z-index:2996;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff6d6;box-shadow:0 0 6px 2px rgba(255,214,102,.8);pointer-events:none;animation:cartfxSpark .6s ease-out forwards}",
+    "@keyframes cartfxSpark{to{transform:translateY(10px) scale(.2);opacity:0}}",
+    ".cartfx-flake{position:fixed;z-index:3000;margin:-9px 0 0 -7px;font-size:16px;line-height:1;color:#fff;text-shadow:0 0 4px rgba(120,180,255,.9);pointer-events:none;animation:cartfxFlake .8s ease-out forwards}",
+    "@keyframes cartfxFlake{from{transform:translate(0,0) scale(.4) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg);opacity:0}}",
+    "@media (prefers-reduced-motion: reduce){.cartfx-piece,.cartfx-steam,.cartfx-chef,.cartfx-belt,.cartfx-tray,.cartfx-scooter,.cartfx-puff,.cartfx-mitt,.cartfx-door,.cartfx-spark,.cartfx-flake{display:none!important;animation:none!important}}"
   ].join("\n");
 
   function ensureCss(){
@@ -127,6 +133,7 @@ window.CartFX = (function(){
       var x = u*u*sx + 2*u*t*cx + t*t*ex;
       var y = u*u*sy + 2*u*t*cy + t*t*ey;
       el.style.transform = "translate("+(x-14)+"px,"+(y-14)+"px) rotate("+((opts.spin||0)*t)+"deg) scale("+(1+((opts.scaleEnd||1)-1)*t)+")";
+      if(opts.onStep) opts.onStep(x, y, ts);
       if(t<1){ requestAnimationFrame(step); }
       else { el.remove(); if(done) done(); }
     }
@@ -328,7 +335,72 @@ window.CartFX = (function(){
     requestAnimationFrame(reachIn);
   }
 
-  var RUNNERS = {chef: runChef, belt: runBelt, scooter: runScooter, mitt: runMitt};
+  /* ── gift (Christmas): item pops out as a wrapped gift, flies to the
+     cart with a sparkle trail, and lands in a burst of snowflakes ── */
+  function jingle(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ac = ding.ac || (ding.ac = new AC());
+      [1568, 1976, 2349].forEach(function(f, i){
+        var o = ac.createOscillator(), g = ac.createGain();
+        var at = ac.currentTime + i*0.09;
+        o.type = "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.3);
+        o.connect(g); g.connect(ac.destination);
+        o.start(at); o.stop(at + 0.32);
+      });
+    }catch(err){}
+  }
+  function snowBurst(x, y){
+    var N = 8;
+    for(var i=0;i<N;i++){
+      var ang = (i/N)*Math.PI*2 + Math.random()*0.4;
+      var dist = 34 + Math.random()*22;
+      var f = document.createElement("div");
+      f.className = "cartfx-flake";
+      f.textContent = "❄";
+      f.style.left = x + "px"; f.style.top = y + "px";
+      f.style.setProperty("--dx", (Math.cos(ang)*dist).toFixed(1) + "px");
+      f.style.setProperty("--dy", (Math.sin(ang)*dist).toFixed(1) + "px");
+      document.body.appendChild(f);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(f), 900);
+    }
+  }
+  function runGift(btn, target, run){
+    jingle();
+    var b = center(btn), cartC = center(target);
+    var pop = document.createElement("div");
+    pop.className = "cartfx-piece";
+    pop.style.fontSize = "30px";
+    pop.innerHTML = '<span class="cartfx-giftpop">🎁</span>';
+    pop.style.transform = "translate("+(b.x-15)+"px,"+(b.y-30)+"px)";
+    run.add(pop);
+    setTimeout(function(){
+      pop.remove();
+      var lastSpark = 0;
+      arcFly(run, b.x, b.y-16, cartC.x, cartC.y, 850, {
+        emoji: "🎁", size: 30, arc: 150, spin: 360, scaleEnd: 0.8,
+        onStep: function(x, y, ts){
+          if(ts - lastSpark < 45) return;
+          lastSpark = ts;
+          var s = document.createElement("div");
+          s.className = "cartfx-spark";
+          s.style.left = (x + (Math.random()*10-5)) + "px";
+          s.style.top = (y + (Math.random()*10-5)) + "px";
+          document.body.appendChild(s);
+          setTimeout(function(el){ return function(){ el.remove(); }; }(s), 650);
+        }
+      }, function(){
+        run.land(false);
+        snowBurst(cartC.x, cartC.y);
+        setTimeout(run.finish, 500);
+      });
+    }, 300);
+  }
+
+  var RUNNERS = {chef: runChef, belt: runBelt, scooter: runScooter, mitt: runMitt, gift: runGift};
 
   function play(sourceEl, opts){
     opts = opts || {};
@@ -347,10 +419,15 @@ window.CartFX = (function(){
     }
     var variant = opts.variant && RUNNERS[opts.variant]
       ? opts.variant
-      : VARIANTS[Math.floor(Math.random()*VARIANTS.length)];
+      : api.defaultVariant && RUNNERS[api.defaultVariant]
+        ? api.defaultVariant
+        : VARIANTS[Math.floor(Math.random()*VARIANTS.length)];
     var run = makeRun(target, opts.onLand, releaseBusy);
     RUNNERS[variant](sourceEl, target, run);
   }
 
-  return { play: play, variants: VARIANTS.slice() };
+  /* defaultVariant: set to a variant name (e.g. "gift") to use it for every
+     play() that doesn't ask for one; null = pick a random everyday variant */
+  var api = { play: play, variants: VARIANTS.slice(), defaultVariant: null };
+  return api;
 })();

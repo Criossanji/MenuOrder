@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════════════════
+   Croissanji Christmas theme
+   Everything here is scoped under html.xmas, which christmas.js adds
+   only during the holiday window (see the switch at the top of
+   christmas.js). Outside that window this file does nothing.
+   ═══════════════════════════════════════════════════════════════ */
+html.xmas{
+  --c-gold:#e6b95f;
+  --c-candy:#c8102e;
+  --xmas-fill:var(--c-cream);
+}
+
+/* ── 5. Gold accents ── */
+html.xmas header{border-bottom-color:var(--c-gold)}
+html.xmas .page-tag{color:var(--c-gold)}
+html.xmas .menu-sections h2,
+html.xmas .gallery-section h2{color:var(--c-gold)}
+html.xmas .menu-sections h2::after{content:"";display:block;width:72px;height:2px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,var(--c-gold),rgba(230,185,95,0))}
+html.xmas .floating-cart-btn,
+html.xmas .back-to-top{border-color:var(--c-gold)}
+html.xmas .cart-badge{background:var(--c-candy);border-color:var(--c-gold)}
+html.xmas footer{color:var(--c-gold)}
+
+/* ── 4. Candy-cane category buttons + icons ── */
+html.xmas .category-nav button,
+html.xmas .category-card{
+  border:3px solid transparent;
+  background:
+    linear-gradient(var(--xmas-fill),var(--xmas-fill)) padding-box,
+    repeating-linear-gradient(45deg,var(--c-candy) 0 6px,#fff 6px 12px) border-box;
+}
+html.xmas .category-card{border-width:4px}
+html.xmas .category-nav button:hover,
+html.xmas .category-nav button:active,
+html.xmas .category-card:hover,
+html.xmas .category-card:active{--xmas-fill:var(--c-green)}
+
+html.xmas .category-nav button::before,
+html.xmas .category-card::before{margin-right:6px}
+html.xmas [data-target="breakfast"]::before,      html.xmas [href$="#breakfast"]::before{content:"❄️"}
+html.xmas [data-target="dinner_chicken"]::before, html.xmas [href$="#dinner_chicken"]::before{content:"🔔"}
+html.xmas [data-target="dinner_beef"]::before,    html.xmas [href$="#dinner_beef"]::before{content:"⭐"}
+html.xmas [data-target="burgers"]::before,        html.xmas [href$="#burgers"]::before{content:"🎁"}
+html.xmas [data-target="meals"]::before,          html.xmas [href$="#meals"]::before{content:"🎄"}
+html.xmas [data-target="healthy_meals"]::before,  html.xmas [href$="#healthy_meals"]::before{content:"🌿"}
+html.xmas [data-target="appetizers"]::before,     html.xmas [href$="#appetizers"]::before{content:"🦌"}
+html.xmas [data-target="side_orders"]::before,    html.xmas [href$="#side_orders"]::before{content:"☃️"}
+html.xmas [data-target="drinks"]::before,         html.xmas [href$="#drinks"]::before{content:"☕"}
+html.xmas [data-target="desserts"]::before,       html.xmas [href$="#desserts"]::before{content:"🍪"}
+html.xmas [data-target="mini"]::before,           html.xmas [href$="#mini"]::before{content:"🧁"}
+
+/* ── 2. Santa hat on the logo ── */
+.xmas-logo-wrap{position:relative;display:block;flex-shrink:0;line-height:0}
+.xmas-hat{position:absolute;left:27%;top:2%;width:48%;height:auto;pointer-events:none;transform:rotate(-8deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+
+/* ── 3. Twinkling string lights under the header ── */
+html.xmas header{padding-bottom:18px}
+.xmas-lights{position:absolute;left:0;right:0;bottom:0;height:18px;pointer-events:none;overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='18'%3E%3Cpath d='M0 2 Q16 10 32 2' fill='none' stroke='%23123326' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0}
+.xmas-bulb{position:absolute;top:5px;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--bulb);box-shadow:0 0 6px 1px var(--bulb);animation:xmasTwinkle var(--dur,1.6s) ease-in-out var(--delay,0s) infinite alternate}
+.xmas-bulb::before{content:"";position:absolute;left:1.5px;top:-2px;width:4px;height:3px;border-radius:1px;background:#123326}
+@keyframes xmasTwinkle{from{opacity:.35;box-shadow:0 0 2px 0 var(--bulb)}to{opacity:1;box-shadow:0 0 8px 2px var(--bulb)}}
+
+/* ── 11. Countdown banner ── */
+.xmas-banner{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;padding:8px 44px;background:var(--c-deepgreen);color:var(--c-cream);border-bottom:1px solid var(--c-gold);font-size:13px;font-weight:700;text-align:center;line-height:1.35}
+.xmas-banner b{display:inline-block;min-width:26px;padding:1px 7px;border-radius:999px;background:var(--c-gold);color:var(--c-darkred);font-weight:800}
+.xmas-banner a{color:var(--c-gold);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.xmas-banner-close{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--c-cream);font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xmas-banner-close:hover{background:rgba(255,255,255,.12)}
+
+/* ── 1. Snow ── */
+.xmas-snow{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+
+@media (min-width:1024px){
+  html.xmas header{padding-bottom:20px}
+  html.xmas .cart{top:192px;height:calc(100vh - 216px)}
+  .xmas-banner{font-size:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  .xmas-bulb{animation:none;opacity:1}
+  .xmas-snow{display:none}
+}
