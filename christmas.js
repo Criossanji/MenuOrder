@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
    Croissanji Christmas theme
    Snow, Santa hat on the logo, string lights, countdown banner,
-   and the gift-wrap add-to-cart effect (CartFX "gift" variant).
+   Christmas tree card, Santa's sleigh flying by, and the Christmas
+   add-to-cart effects (CartFX "santa", "sleigh" and "gift").
 
    ON/OFF SWITCH
    - By default the theme turns itself on from 15 Nov to 6 Jan
@@ -38,8 +39,79 @@
     else fn();
   }
 
-  /* ── 9. Gift-wrap add-to-cart effect ── */
-  if(window.CartFX) window.CartFX.defaultVariant = "gift";
+  /* ── Christmas add-to-cart effects (replace the everyday ones) ── */
+  var XMAS_CART_FX = ["santa", "sleigh", "gift"];
+  if(window.CartFX) window.CartFX.defaultVariant = XMAS_CART_FX;
+
+  /* ── Christmas tree card ── */
+  var TREE_SVG =
+    '<svg class="xmas-tree" viewBox="0 0 120 148" aria-hidden="true" focusable="false">' +
+      '<rect x="52" y="118" width="16" height="16" rx="2" fill="#6b3e1f"/>' +
+      '<path d="M60 64 L106 122 L14 122 Z" fill="#1d6b35"/>' +
+      '<path d="M60 38 L94 88 L26 88 Z" fill="#23803f"/>' +
+      '<path d="M60 18 L84 58 L36 58 Z" fill="#2a9447"/>' +
+      '<path d="M40 52 Q60 60 80 50 M32 82 Q60 94 88 80 M22 116 Q60 128 100 112" fill="none" stroke="#e6b95f" stroke-width="2" stroke-linecap="round"/>' +
+      '<g class="xmas-orns">' +
+        '<circle cx="60" cy="34" r="3.5" fill="#ff4d4d"/>' +
+        '<circle cx="51" cy="47" r="3.5" fill="#ffd34d"/>' +
+        '<circle cx="70" cy="45" r="3.5" fill="#4fc3ff"/>' +
+        '<circle cx="45" cy="75" r="4" fill="#ff4d4d"/>' +
+        '<circle cx="62" cy="79" r="4" fill="#fff7f2"/>' +
+        '<circle cx="79" cy="71" r="4" fill="#ffd34d"/>' +
+        '<circle cx="35" cy="107" r="4.5" fill="#4fc3ff"/>' +
+        '<circle cx="54" cy="111" r="4.5" fill="#ffd34d"/>' +
+        '<circle cx="73" cy="108" r="4.5" fill="#ff4d4d"/>' +
+        '<circle cx="87" cy="103" r="4.5" fill="#fff7f2"/>' +
+      '</g>' +
+      '<polygon class="xmas-star" points="60,3 62.6,10.4 70.5,10.6 64.3,15.4 66.5,22.9 60,18.5 53.5,22.9 55.7,15.4 49.5,10.6 57.4,10.4" fill="#ffd34d"/>' +
+      '<rect x="12" y="124" width="24" height="20" rx="2" fill="#d4202f"/><rect x="22" y="124" width="4" height="20" fill="#e6b95f"/><rect x="12" y="132" width="24" height="4" fill="#e6b95f"/>' +
+      '<rect x="84" y="128" width="22" height="16" rx="2" fill="#2f6fd6"/><rect x="93" y="128" width="4" height="16" fill="#fff7f2"/>' +
+      '<rect x="68" y="134" width="14" height="10" rx="2" fill="#e6b95f"/><rect x="74" y="134" width="3" height="10" fill="#d4202f"/>' +
+    '</svg>';
+  function addTree(){
+    if(document.querySelector(".xmas-tree-card")) return;
+    var card = document.createElement("div");
+    card.className = "xmas-tree-card";
+    card.innerHTML = TREE_SVG +
+      '<div class="xmas-tree-text"><strong>Merry Christmas!</strong>' +
+      '<span>Warm croissants and cozy treats, all season long. Happy holidays from all of us at Croissanji 🎄</span></div>';
+    var menu = document.querySelector(".menu-sections");
+    var gallery = document.querySelector(".gallery-section");
+    if(menu) menu.insertBefore(card, menu.firstChild);
+    else if(gallery) gallery.parentNode.insertBefore(card, gallery);
+  }
+
+  /* ── Santa's sleigh flying across the sky now and then ── */
+  function addFlyby(){
+    var el = null;
+    function launch(){
+      if(document.hidden || el){ return schedule(); }
+      el = document.createElement("div");
+      el.className = "xmas-flyby";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<span class="xmas-flyby-sled">🛷<span>🎅</span></span><i></i><b>🦌</b><b>🦌</b><b>🦌</b>';
+      document.body.appendChild(el);
+      var W = window.innerWidth;
+      var y = 70 + Math.random() * Math.max(40, window.innerHeight * 0.25);
+      var dur = Math.max(7000, W * 9);
+      var x0 = -230, x1 = W + 40;
+      var t0 = null;
+      function step(ts){
+        if(!el) return;
+        if(!t0) t0 = ts;
+        var t = Math.min(1, (ts - t0) / dur);
+        var x = x0 + (x1 - x0) * t;
+        el.style.transform = "translate(" + x + "px," + (y - t * 40 + Math.sin((ts - t0) / 260) * 6) + "px)";
+        if(t < 1) requestAnimationFrame(step);
+        else { el.remove(); el = null; schedule(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function schedule(first){
+      setTimeout(launch, first ? 4000 : 25000 + Math.random() * 20000);
+    }
+    schedule(true);
+  }
 
   /* ── 2. Santa hat on the logo ── */
   var HAT_SVG =
@@ -122,8 +194,6 @@
 
   /* ── 1. Falling snow ── */
   function addSnow(){
-    if(reduceMotion()) return;
-    if(/\/games?\.html$/i.test(location.pathname)) return;   // keep the game pages clear
     var canvas = document.createElement("canvas");
     canvas.className = "xmas-snow";
     canvas.setAttribute("aria-hidden", "true");
@@ -132,23 +202,49 @@
     if(!ctx) return;
 
     var W = 0, H = 0, flakes = [], last = 0, running = true;
+    var calm = reduceMotion();               // gentler snow for people who asked for less motion
     function makeFlake(randomY){
+      var big = Math.random() < 0.35;        // about a third are real six-armed snowflakes
       return {
         x: Math.random() * W,
-        y: randomY ? Math.random() * H : -6,
-        r: 1 + Math.random() * 2.2,
-        vy: 18 + Math.random() * 32,          // px per second
-        sway: 8 + Math.random() * 18,
+        y: randomY ? Math.random() * H : -12,
+        r: big ? 3.5 + Math.random() * 3.5 : 1 + Math.random() * 1.8,
+        big: big,
+        vy: (big ? 22 : 30) + Math.random() * 34,   // px per second
+        sway: 8 + Math.random() * 20,
         phase: Math.random() * Math.PI * 2,
-        a: 0.45 + Math.random() * 0.45
+        rot: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 1.2,
+        a: 0.5 + Math.random() * 0.45
       };
+    }
+    function drawFlake(x, y, f){
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(f.rot);
+      ctx.beginPath();
+      for(var k = 0; k < 6; k++){
+        ctx.moveTo(0, 0); ctx.lineTo(0, -f.r);
+        ctx.moveTo(0, -f.r * 0.55); ctx.lineTo(f.r * 0.3, -f.r * 0.8);
+        ctx.moveTo(0, -f.r * 0.55); ctx.lineTo(-f.r * 0.3, -f.r * 0.8);
+        ctx.rotate(Math.PI / 3);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
     function resize(){
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var oldW = W, oldH = H;
       W = window.innerWidth; H = window.innerHeight;
+      // spread existing flakes over the new size (some in-app browsers start at 0 width)
+      for(var i = 0; i < flakes.length; i++){
+        flakes[i].x = oldW > 0 ? flakes[i].x * W / oldW : Math.random() * W;
+        flakes[i].y = oldH > 0 ? flakes[i].y * H / oldH : Math.random() * H;
+      }
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var want = Math.max(24, Math.min(70, Math.round(W * H / 16000)));
+      var want = Math.max(30, Math.min(95, Math.round(W * H / 11000)));
+      if(calm) want = Math.round(want / 2);
       while(flakes.length < want) flakes.push(makeFlake(true));
       flakes.length = want;
     }
@@ -158,16 +254,24 @@
       last = ts;
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.2;
+      ctx.lineCap = "round";
+      var speed = calm ? 0.5 : 1;
       for(var i = 0; i < flakes.length; i++){
         var f = flakes[i];
-        f.y += f.vy * dt;
-        f.phase += dt * 0.9;
+        f.y += f.vy * dt * speed;
+        f.phase += dt * 0.9 * speed;
+        f.rot += f.spin * dt * speed;
         var x = f.x + Math.sin(f.phase) * f.sway;
         if(f.y - f.r > H){ flakes[i] = makeFlake(false); continue; }
         ctx.globalAlpha = f.a;
-        ctx.beginPath();
-        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        if(f.big){ drawFlake(x, f.y, f); }
+        else {
+          ctx.beginPath();
+          ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
@@ -182,10 +286,12 @@
   }
 
   onReady(function(){
-    if(window.CartFX) window.CartFX.defaultVariant = "gift";
+    if(window.CartFX) window.CartFX.defaultVariant = XMAS_CART_FX;
     addHat();
     addLights();
     addBanner();
+    addTree();
     addSnow();
+    addFlyby();
   });
 })();

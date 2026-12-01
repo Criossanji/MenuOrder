@@ -45,7 +45,15 @@ window.CartFX = (function(){
     "@keyframes cartfxSpark{to{transform:translateY(10px) scale(.2);opacity:0}}",
     ".cartfx-flake{position:fixed;z-index:3000;margin:-9px 0 0 -7px;font-size:16px;line-height:1;color:#fff;text-shadow:0 0 4px rgba(120,180,255,.9);pointer-events:none;animation:cartfxFlake .8s ease-out forwards}",
     "@keyframes cartfxFlake{from{transform:translate(0,0) scale(.4) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg);opacity:0}}",
-    "@media (prefers-reduced-motion: reduce){.cartfx-piece,.cartfx-steam,.cartfx-chef,.cartfx-belt,.cartfx-tray,.cartfx-scooter,.cartfx-puff,.cartfx-mitt,.cartfx-door,.cartfx-spark,.cartfx-flake{display:none!important;animation:none!important}}"
+    ".cartfx-sleigh{position:fixed;left:0;top:0;z-index:2997;pointer-events:none;will-change:transform;white-space:nowrap;font-size:34px;line-height:1}",
+    ".cartfx-sleigh .cartfx-deer{display:inline-block;transform:scaleX(-1);margin-left:-4px;animation:cartfxGallop .32s ease-in-out infinite alternate}",
+    ".cartfx-sleigh .cartfx-deer+.cartfx-deer{animation-delay:-.16s}",
+    "@keyframes cartfxGallop{from{translate:0 0}to{translate:0 -5px}}",
+    ".cartfx-sleigh .cartfx-sled{display:inline-block;position:relative;margin-right:2px}",
+    ".cartfx-sleigh .cartfx-rider{position:absolute;left:6px;top:-20px;font-size:24px}",
+    ".cartfx-sleigh .cartfx-load{position:absolute;left:-6px;top:-10px;font-size:18px}",
+    ".cartfx-sleigh .cartfx-reins{display:inline-block;width:14px;height:2px;margin:0 2px 10px -4px;background:#e6b95f;vertical-align:middle}",
+    "@media (prefers-reduced-motion: reduce){.cartfx-piece,.cartfx-steam,.cartfx-chef,.cartfx-belt,.cartfx-tray,.cartfx-scooter,.cartfx-puff,.cartfx-mitt,.cartfx-door,.cartfx-spark,.cartfx-flake,.cartfx-sleigh{display:none!important;animation:none!important}}"
   ].join("\n");
 
   function ensureCss(){
@@ -400,7 +408,124 @@ window.CartFX = (function(){
     }, 300);
   }
 
-  var RUNNERS = {chef: runChef, belt: runBelt, scooter: runScooter, mitt: runMitt, gift: runGift};
+  function spark(x, y){
+    var s = document.createElement("div");
+    s.className = "cartfx-spark";
+    s.style.left = (x + (Math.random()*10-5)) + "px";
+    s.style.top = (y + (Math.random()*10-5)) + "px";
+    document.body.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 650);
+  }
+
+  /* moves a walker along the floor with a little bob */
+  function walk(el, x0, x1, y, dur, done){
+    var t0 = null;
+    function step(ts){
+      if(!t0) t0 = ts;
+      var t = Math.min(1, (ts-t0)/dur);
+      var x = x0 + (x1-x0)*easeInOut(t);
+      var bob = Math.abs(Math.sin((ts-t0)/75))*5;
+      el.style.transform = "translate("+x+"px,"+(y-bob)+"px)";
+      if(t<1){ requestAnimationFrame(step); }
+      else if(done){ done(); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ── santa (Christmas): Santa walks in, catches the item as a gift
+     and carries it to the cart ── */
+  function runSanta(btn, target, run){
+    jingle();
+    var b = center(btn), cartC = center(target);
+    var y = floorY() - 44;
+    var pickX = Math.max(30, Math.min(b.x - 30, window.innerWidth - 170));
+    var endX = Math.max(pickX + 20, cartC.x - 70);
+    var santa = document.createElement("div");
+    santa.className = "cartfx-chef";
+    santa.innerHTML = '<span class="cartfx-speech">Ho ho ho!</span><span class="cartfx-chef-emoji">🎅</span><span class="cartfx-chef-carry" style="visibility:hidden">🎁</span>';
+    santa.style.transform = "translate(-80px,"+y+"px)";
+    run.add(santa);
+    var speech = santa.querySelector(".cartfx-speech");
+    var carry = santa.querySelector(".cartfx-chef-carry");
+    walk(santa, -80, pickX, y, 650, function(){
+      arcFly(run, b.x, b.y, pickX + 44, y + 18, 450, {emoji:"🎁", spin:220, arc:90}, function(){
+        carry.style.visibility = "visible";
+        speech.textContent = "On my way! 🎄";
+        walk(santa, pickX, endX, y, 950, function(){
+          carry.style.visibility = "hidden";
+          speech.textContent = "Merry Christmas!";
+          arcFly(run, endX + 44, y + 16, cartC.x, cartC.y, 380, {emoji:"🎁", arc:70, spin:180}, function(){
+            run.land(false);
+            snowBurst(cartC.x, cartC.y);
+          });
+          setTimeout(function(){
+            walk(santa, endX, -120, y, 800, run.finish);
+          }, 450);
+        });
+      });
+    });
+  }
+
+  /* ── sleigh (Christmas): Santa's sleigh and reindeer fly across,
+     scoop up the gift and drop it into the cart ── */
+  function runSleigh(btn, target, run){
+    jingle();
+    var b = center(btn), cartC = center(target);
+    var W = window.innerWidth;
+    var y0 = Math.max(60, Math.min(b.y, cartC.y) - 140);
+    var sleigh = document.createElement("div");
+    sleigh.className = "cartfx-sleigh";
+    sleigh.innerHTML = '<span class="cartfx-sled">🛷<span class="cartfx-rider">🎅</span><span class="cartfx-load" style="visibility:hidden">🎁</span></span>' +
+      '<span class="cartfx-reins"></span><span class="cartfx-deer">🦌</span><span class="cartfx-deer">🦌</span>';
+    run.add(sleigh);
+    var load = sleigh.querySelector(".cartfx-load");
+    var startX = -190, endX = W + 30, DUR = 2300;
+    var v = (endX - startX) / DUR;                       // px per ms
+    var GIFT_UP = 420;
+    var pickAt = b.x - 15 - v * GIFT_UP;                 // launch the gift so it meets the sled over the button
+    var dropAt = Math.max(cartC.x - 25, b.x + 70);
+    var picked = false, dropped = false, flown = false, landed = false, lastSpark = 0;
+    function done(){ if(flown && landed) run.finish(); }
+    var t0 = null;
+    function fly(ts){
+      if(!t0) t0 = ts;
+      var el = ts - t0, t = Math.min(1, el/DUR);
+      var x = startX + (endX - startX)*t;
+      var y = y0 + Math.sin(el/180)*8;
+      sleigh.style.transform = "translate("+x+"px,"+y+"px)";
+      if(ts - lastSpark > 55){ lastSpark = ts; spark(x + 2, y + 30); }
+      if(!picked && x >= pickAt){
+        picked = true;
+        var meetX = x + v*GIFT_UP + 15;
+        arcFly(run, b.x, b.y, meetX, y0 + 8, GIFT_UP, {emoji:"🎁", arc:40, spin:240}, function(){
+          load.style.visibility = "visible";
+        });
+      }
+      if(picked && !dropped && x + 15 >= dropAt && load.style.visibility === "visible"){
+        dropped = true;
+        load.style.visibility = "hidden";
+        arcFly(run, x + 15, y + 10, cartC.x, cartC.y, 420, {emoji:"🎁", arc:20, spin:200}, function(){
+          run.land(false);
+          snowBurst(cartC.x, cartC.y);
+          landed = true; done();
+        });
+      }
+      if(t<1){ requestAnimationFrame(fly); }
+      else {
+        flown = true;
+        if(!dropped){   // safety: gift never made it on board, drop it straight in
+          dropped = true;
+          arcFly(run, b.x, b.y, cartC.x, cartC.y, 420, {emoji:"🎁"}, function(){
+            run.land(false); snowBurst(cartC.x, cartC.y); landed = true; done();
+          });
+        }
+        done();
+      }
+    }
+    requestAnimationFrame(fly);
+  }
+
+  var RUNNERS = {chef: runChef, belt: runBelt, scooter: runScooter, mitt: runMitt, gift: runGift, santa: runSanta, sleigh: runSleigh};
 
   function play(sourceEl, opts){
     opts = opts || {};
@@ -417,17 +542,18 @@ window.CartFX = (function(){
       releaseBusy();
       return;
     }
+    var pool = [].concat(api.defaultVariant || []).filter(function(v){ return RUNNERS[v]; });
+    if(!pool.length) pool = VARIANTS;
     var variant = opts.variant && RUNNERS[opts.variant]
       ? opts.variant
-      : api.defaultVariant && RUNNERS[api.defaultVariant]
-        ? api.defaultVariant
-        : VARIANTS[Math.floor(Math.random()*VARIANTS.length)];
+      : pool[Math.floor(Math.random()*pool.length)];
     var run = makeRun(target, opts.onLand, releaseBusy);
     RUNNERS[variant](sourceEl, target, run);
   }
 
-  /* defaultVariant: set to a variant name (e.g. "gift") to use it for every
-     play() that doesn't ask for one; null = pick a random everyday variant */
+  /* defaultVariant: a variant name or a list of names (e.g. ["santa","sleigh","gift"])
+     to pick from for every play() that doesn't ask for one;
+     null = pick a random everyday variant */
   var api = { play: play, variants: VARIANTS.slice(), defaultVariant: null };
   return api;
 })();
