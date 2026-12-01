@@ -65,6 +65,9 @@ html.xmas header{padding-bottom:18px}
 .xmas-banner{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;padding:8px 44px;background:var(--c-deepgreen);color:var(--c-cream);border-bottom:1px solid var(--c-gold);font-size:13px;font-weight:700;text-align:center;line-height:1.35}
 .xmas-banner b{display:inline-block;min-width:26px;padding:1px 7px;border-radius:999px;background:var(--c-gold);color:var(--c-darkred);font-weight:800}
 .xmas-banner a{color:var(--c-gold);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.xmas-banner .xmas-banner-btn{display:inline-block;margin-top:2px;padding:6px 14px;border-radius:999px;background:var(--c-gold);color:var(--c-darkred);font-weight:800;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .15s ease,background .15s ease;-webkit-tap-highlight-color:transparent}
+.xmas-banner .xmas-banner-btn:hover{background:#f0c874}
+.xmas-banner .xmas-banner-btn:active{transform:scale(.96)}
 .xmas-banner-close{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--c-cream);font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .xmas-banner-close:hover{background:rgba(255,255,255,.12)}
 

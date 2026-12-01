@@ -167,23 +167,23 @@
   function bannerText(now){
     var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
     if(m === 0) return "🎆 Happy New Year from Croissanji!";
-    if(m === 11 && d === 24) return "🎄 It's Christmas Eve! Order your holiday treats";
+    if(m === 11 && d === 24) return "🎄 It's Christmas Eve!";
     if(m === 11 && d === 25) return "🎄 Merry Christmas from Croissanji!";
     if(m === 11 && d > 25) return "✨ Happy Holidays from Croissanji!";
     var today = new Date(y, m, d);
     var xmas = new Date(y, 11, 25);
     var days = Math.round((xmas - today) / 86400000);
-    return "🎅 <b>" + days + "</b> " + (days === 1 ? "day" : "days") + " to Christmas! Order your holiday treats";
+    return "🎅 <b>" + days + "</b> " + (days === 1 ? "day" : "days") + " to Christmas!";
   }
+  var MINI_LINE = "Don't forget to order your Mini Bites 🧁";
   function addBanner(){
     var header = document.querySelector("header");
     if(!header || document.querySelector(".xmas-banner")) return;
     try{ if(sessionStorage.getItem(BANNER_KEY)) return; }catch(e){}
-    var onMenu = !!document.querySelector(".menu-sections");
     var bar = document.createElement("div");
     bar.className = "xmas-banner";
-    bar.innerHTML = '<span>' + bannerText(new Date()) + '</span>' +
-      (onMenu ? "" : '<a href="code.html">See the menu →</a>') +
+    bar.innerHTML = '<span>' + bannerText(new Date()) + ' ' + MINI_LINE + '</span>' +
+      '<a class="xmas-banner-btn" href="code.html#mini">Order Mini Bites →</a>' +
       '<button type="button" class="xmas-banner-close" aria-label="Close holiday banner">×</button>';
     header.parentNode.insertBefore(bar, header.nextSibling);
     bar.querySelector(".xmas-banner-close").addEventListener("click", function(){
