@@ -201,3 +201,13 @@ footer{padding:14px;color:var(--c-cream);text-align:center;font-size:13px;opacit
   .combo-banner{font-size:12px;padding:8px 10px;width:calc(100% - 16px)}
   .floating-cart-btn{bottom:12px;right:10px;width:46px;height:46px;font-size:20px}
 }
+
+/* item add-ons: plain price list for tables, tappable choices for delivery */
+.extras{margin-top:8px;max-width:320px;color:var(--c-deepgreen);font-size:13px}
+.extras-title{font-weight:800;color:var(--c-darkred);margin-bottom:2px}
+.extras label{display:flex;align-items:center;gap:8px;padding:4px 0}
+.extras label span{flex:1}
+.extras input{display:none}
+.extras.selectable label{padding:7px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.extras.selectable input{display:block;width:18px;height:18px;margin:0;flex-shrink:0;accent-color:var(--c-deepgreen);cursor:pointer}
+.extras-total{font-weight:800;color:var(--c-darkred);padding-top:4px}

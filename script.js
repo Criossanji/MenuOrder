@@ -26,7 +26,50 @@
     const img = card.querySelector('img')?.getAttribute('src') || '';
     const section = card.closest('section');
     const category = section ? section.id : '';
-    return { id: name, name, desc, price, img, category };
+    const extras = getSelectedExtras(card);
+    if(!extras.length) return { id: name, name, desc, price, img, category };
+    // Each combination of extras is its own cart line, with the extras in the price
+    return {
+      id: `${name} + ${extras.map(x => x.name).join(' + ')}`,
+      name, desc, img, category,
+      price: price + extrasTotal(extras),
+      extras: extras.map(x => x.name)
+    };
+  }
+
+  function getSelectedExtras(card){
+    return $$('.extras input:checked', card).map(input => ({
+      name: input.dataset.name,
+      price: parseFloat(input.dataset.price) || 0
+    }));
+  }
+
+  function extrasTotal(extras){
+    return extras.reduce((sum, x) => sum + x.price, 0);
+  }
+
+  function setupExtras(card){
+    const box = card.querySelector('.extras');
+    if(!box) return;
+    box.classList.add('selectable');
+    const total = document.createElement('div');
+    total.className = 'extras-total';
+    box.appendChild(total);
+    const base = parsePrice(card.querySelector('.price')?.textContent || '0');
+    const update = () => {
+      total.textContent = `Total: ${formatPriceValue(base + extrasTotal(getSelectedExtras(card)))}`;
+    };
+    box.addEventListener('change', (e) => {
+      const { group } = e.target.dataset;
+      // Same group = pick one (dark or milk chocolate)
+      if(group && e.target.checked){
+        $$(`input[data-group="${group}"]`, box).forEach(other => {
+          if(other !== e.target) other.checked = false;
+        });
+      }
+      update();
+    });
+    update();
   }
 
   const CART_KEY = 'croissanji_cart_v1';
@@ -82,9 +125,10 @@
       const unitPrice = item.price + (item.combo ? COMBO_PRICE : 0);
       const lineTotal = item.qty * unitPrice;
       const comboLabel = item.combo ? ' <span style="color:#22c55e;font-size:11px;font-weight:700">COMBO</span>' : '';
+      const extrasLine = item.extras ? `<div style="font-size:12px">+ ${item.extras.join(', ')}</div>` : '';
       const showCombo = !NO_COMBO_CATEGORIES.includes(item.category);
       const comboBtn = showCombo ? `<button class="combo-toggle" style="margin-top:4px;font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid var(--c-darkred);background:${item.combo ? 'var(--c-darkred)' : 'var(--c-cream)'};color:${item.combo ? 'var(--c-cream)' : 'var(--c-darkred)'};cursor:pointer;font-weight:600">${item.combo ? '✓ Combo (+$3)' : 'Make it Combo +$3'}</button>` : '';
-      return `\n        <div class="cart-line" data-id="${item.id}">\n          <div style="flex:1;min-width:0">\n            <div style="font-weight:600">${item.name}${comboLabel}</div>\n            <div class="muted" style="font-size:12px;color:#b9bec7">$${toMoney(unitPrice)} × ${item.qty}</div>\n            ${comboBtn}\n          </div>\n          <div class="qty">\n            <button class="dec">-</button>\n            <input class="qty-input" type="number" min="0" max="99" value="${item.qty}">\n            <button class="inc">+</button>\n          </div>\n          <div class="line-total">$${toMoney(lineTotal)}</div>\n          <button class="cart-delete" style="background:none;border:none;color:#ef4444;font-size:16px;cursor:pointer;padding:2px 6px;margin-left:4px;line-height:1" title="Remove item">&times;</button>\n        </div>`;
+      return `\n        <div class="cart-line" data-id="${item.id}">\n          <div style="flex:1;min-width:0">\n            <div style="font-weight:600">${item.name}${comboLabel}</div>\n            ${extrasLine}\n            <div class="muted" style="font-size:12px;color:#b9bec7">$${toMoney(unitPrice)} × ${item.qty}</div>\n            ${comboBtn}\n          </div>\n          <div class="qty">\n            <button class="dec">-</button>\n            <input class="qty-input" type="number" min="0" max="99" value="${item.qty}">\n            <button class="inc">+</button>\n          </div>\n          <div class="line-total">$${toMoney(lineTotal)}</div>\n          <button class="cart-delete" style="background:none;border:none;color:#ef4444;font-size:16px;cursor:pointer;padding:2px 6px;margin-left:4px;line-height:1" title="Remove item">&times;</button>\n        </div>`;
     }).join('');
     const subtotal = entries.reduce((s, it) => s + it.qty * (it.price + (it.combo ? COMBO_PRICE : 0)), 0);
     container.innerHTML = `\n      <div class="cart">\n        <h3>Your Cart</h3>\n        ${lines}\n        <div class="cart-summary">\n          <div style="display:flex;justify-content:space-between;margin-top:4px">\n            <div>Subtotal</div><div style="font-weight:700">$${toMoney(subtotal)}</div>\n          </div>\n          <div class="checkout">\n            <button class="btn-clear" id="clearCart">Clear</button>\n            <button class="btn-wa" id="checkoutWa">Checkout</button>\n          </div>\n        </div>\n      </div>`;
@@ -140,6 +184,7 @@
       subtotal += lineTotal;
       const comboTag = it.combo ? ' 🍟 *COMBO*' : '';
       parts.push(`${idx + 1}. *${it.name}*${comboTag}`);
+      if(it.extras) parts.push(`   Add: ${it.extras.join(', ')}`);
       parts.push(`   Qty: ${it.qty} × $${toMoney(unitPrice)} = $${toMoney(lineTotal)}`);
     });
     parts.push(
@@ -265,6 +310,7 @@
       if(card.querySelector('.add-row')) return;
       const price = parsePrice(card.querySelector('.price')?.textContent || '0');
       if(!price) return; // skip non-sale items
+      setupExtras(card);
       const row = document.createElement('div');
       row.className = 'add-row';
       row.style.marginTop = '6px';

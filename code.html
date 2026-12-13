@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Croissanji's Menu</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
     <link rel="stylesheet" href="christmas.css">
 </head>
 
@@ -567,6 +567,22 @@
         <section id="desserts">
             <h2>Desserts</h2>
 
+            <div class="menu-item">
+                <img src="images/cinnamon_roll.jpg" alt="Cinnamon Roll" loading="lazy" decoding="async">
+                <div class="item-info">
+                    <h3>CINNAMON ROLL</h3>
+                    <p>Soft baked cinnamon swirl.</p>
+                    <p class="price">4.5 $</p>
+                    <div class="extras">
+                        <div class="extras-title">Add to it</div>
+                        <label><input type="checkbox" data-name="Sugar Glaze" data-price="0" checked><span>Sugar Glaze</span><b>Free</b></label>
+                        <label><input type="checkbox" data-name="Cream Cheese Frosting" data-price="1.1"><span>Cream Cheese Frosting</span><b>+1.1 $</b></label>
+                        <label><input type="checkbox" data-name="Dark Chocolate" data-price="1" data-group="chocolate"><span>Dark Chocolate</span><b>+1 $</b></label>
+                        <label><input type="checkbox" data-name="Milk Chocolate" data-price="1" data-group="chocolate"><span>Milk Chocolate</span><b>+1 $</b></label>
+                    </div>
+                </div>
+            </div>
+
 <!--             <div class="menu-item">
                 <img loading="lazy" decoding="async" src="images/galaxycake.jpg" alt="Galaxy Cake">
                 <div class="item-info">
@@ -803,7 +819,7 @@
     <button class="back-to-top" aria-label="Back to top">&#8593;</button>
     <script src="ui.js"></script>
     <script src="cart-fx.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
 <script src="christmas.js" defer></script>
 </body>
 
